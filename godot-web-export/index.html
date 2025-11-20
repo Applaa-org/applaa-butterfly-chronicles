@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whispers of the Winged Memories</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #e0e7ff;
+            overflow: hidden;
+        }
+        #gameContainer {
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+        #gameCanvas {
+            border: 3px solid #8b5cf6;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #1a1a2e, #2d1b69);
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.3), inset 0 0 20px rgba(255, 255, 255, 0.05);
+            display: block;
+            margin: 20px auto;
+            cursor: crosshair; /* For aiming */
+        }
+        h1 {
+            color: linear-gradient(45deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-size: 32px;
+            text-shadow: 0 0 20px rgba(251, 191, 36, 0.5);
+            font-weight: bold;
+        }
+        .info {
+            color: #a5b4fc;
+            font-size: 14px;
+            margin-bottom: 20px;
+            max-width: 600px;
+            line-height: 1.5;
+        }
+        .controls {
+            margin-top: 15px;
+            color: #93c5fd;
+            font-size: 13px;
+            background: rgba(139, 92, 246, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(26, 26, 46, 0.8);
+            border-radius: 8px;
+            border: 1px solid #8b5cf6;
+            backdrop-filter: blur(10px);
+        }
+        .hud-item {
+            color: #e0e7ff;
+            font-weight: bold;
+        }
+        .health-bar {
+            width: 150px;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #ef4444;
+        }
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+            width: 100%;
+            transition: width 0.3s ease;
+        }
+        #startOverlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.9), rgba(45, 27, 105, 0.9));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+        }
+        #startButton {
+            background: linear-gradient(45deg, #8b5cf6, #a855f7);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+        }
+        #startButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+        }
+        #victoryOverlay, #defeatOverlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            color: white;
+            font-size: 24px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        #victoryOverlay {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(34, 197, 94, 0.9));
+        }
+        #defeatOverlay {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(245, 158, 11, 0.9));
+        }
+        .overlay-button {
+            margin-top: 20px;
+            background: white;
+            color: #1f2937;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .overlay-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>🌟 Whispers of the Winged Memories</h1>
+        <div class="info">Embark on a serene journey through magical lands, capturing rare butterflies that embody the memories of ancient civilizations. Explore enchanting regions, solve intricate map-based puzzles, and unlock vivid memory scenes.</div>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div class="hud">
+            <div class="hud-item">Score: <span id="score">0</span></div>
+            <div class="hud-item">Health: <div class="health-bar"><div id="healthFill" class="health-fill"></div></div></div>
+            <div class="hud-item">Butterflies: <span id="butterfliesCaught">0</span>/5</div>
+            <div class="hud-item">Time: <span id="timer">300</span>s</div>
+        </div>
+        <div class="controls">
+            Controls: WASD to move | SPACEBAR to swing net (aim with mouse) | Left Click to interact/puzzles
+        </div>
+
+        <!-- Start Overlay -->
+        <div id="startOverlay">
+            <h2 style="color: #fbbf24; margin-bottom: 20px; font-size: 28px;">Welcome, Wanderer</h2>
+            <p style="max-width: 500px; line-height: 1.6; margin-bottom: 30px; color: #a5b4fc;">
+                Explore the Sun Valley, catch 5 beginner butterflies to unlock the first memory. Use your net wisely and immerse in the ancient tales.
+            </p>
+            <button id="startButton">Begin the Journey</button>
+        </div>
+
+        <!-- Victory Overlay -->
+        <div id="victoryOverlay">
+            <h2>Memory Unlocked! 🌈</h2>
+            <p>Final Score: <span id="finalScore">0</span></p>
+            <button class="overlay-button" onclick="restartGame()">Restart Level</button>
+            <button class="overlay-button" onclick="nextLevel()">Next Level</button>
+            <button class="overlay-button" onclick="mainMenu()">Main Menu</button>
+        </div>
+
+        <!-- Defeat Overlay -->
+        <div id="defeatOverlay">
+            <h2>Memories Fade... 💔</h2>
+            <p>Final Score: <span id="finalScoreDefeat">0</span></p>
+            <button class="overlay-button" onclick="restartGame()">Restart Level</button>
+            <button class="overlay-button" onclick="mainMenu()">Main Menu</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const healthFill = document.getElementById('healthFill');
+        const butterfliesCaughtElement = document.getElementById('butterfliesCaught');
+        const timerElement = document.getElementById('timer');
+        const startOverlay = document.getElementById('startOverlay');
+        const victoryOverlay = document.getElementById('victoryOverlay');
+        const defeatOverlay = document.getElementById('defeatOverlay');
+        const startButton = document.getElementById('startButton');
+
+        // Game state
+        let gameState = 'start'; // start, playing, won, lost
+        let score = 0;
+        let health = 100;
+        let butterfliesCaught = 0;
+        let requiredButterflies = 5;
+        let timeLeft = 300;
+        let gameTimer;
+        let lastTime = 0;
+        const canvasWidth = 800;
+        const canvasHeight = 600;
+
+        // Player
+        let player = {
+            x: 100,
+            y: 300,
+            radius: 15,
+            speed: 3,
+            color: 'linear-gradient(45deg, #4a9eff, #8b5cf6)', // Evocative blue-purple
+            glow: true
+        };
+
+        // Butterflies (evocative: winged shapes with trails, random flutter)
+        let butterflies = [];
+        for (let i = 0; i < requiredButterflies; i++) {
+            butterflies.push({
+                x: Math.random() * canvasWidth,
+                y: Math.random() * canvasHeight,
+                radius: 8,
+                speedX: (Math.random() - 0.5) * 2,
+                speedY: (Math.random() - 0.5) * 2,
+                color: `hsl(${Math.random() * 60 + 50}, 70%, 60%)`, // Sunny yellows/oranges
+                trail: [], // For particle trail
+                caught: false,
+                flutterAngle: Math.random() * Math.PI * 2
+            });
+        }
+
+        // Input
+        const keys = {};
+        let mouseX = 0, mouseY = 0;
+        let catching = false;
+
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            keys[e.key.toLowerCase()] = true;
+            if (e.key === ' ' && gameState === 'playing') {
+                e.preventDefault();
+                attemptCatch();
+            }
+        });
+        document.addEventListener('keyup', (e) => {
+            keys[e.key.toLowerCase()] = false;
+        });
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = e.clientX - rect.left;
+            mouseY = e.clientY - rect.top;
+        });
+        canvas.addEventListener('click', (e) => {
+            if (gameState === 'playing') {
+                interact();
+            }
+        });
+        startButton.addEventListener('click', startGame);
+
+        function startGame() {
+            startOverlay.style.display = 'none';
+            gameState = 'playing';
+            gameTimer = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            timeLeft--;
+            timerElement.textContent = timeLeft;
+            if (timeLeft <= 0) {
+                gameOver('Time exhausted!');
+            }
+        }
+
+        function attemptCatch() {
+            if (catching) return;
+            catching = true;
+            // Simulate net: check distance to mouse-targeted butterfly
+            const netPos = { x: mouseX, y: mouseY };
+            const distToPlayer = Math.hypot(player.x - netPos.x, player.y - netPos.y);
+            if (distToPlayer > 100) return; // Net range
+
+            for (let butterfly of butterflies) {
+                if (!butterfly.caught) {
+                    const dist = Math.hypot(butterfly.x - netPos.x, butterfly.y - netPos.y);
+                    if (dist < 50) { // Catch range
+                        catchButterfly(butterfly);
+                        break;
+                    }
+                }
+            }
+            setTimeout(() => { catching = false; }, 500);
+        }
+
+        function catchButterfly(butterfly) {
+            butterfly.caught = true;
+            score += 100; // Butterfly catch
+            butterfliesCaught++;
+            scoreElement.textContent = score;
+            butterfliesCaughtElement.textContent = butterfliesCaught;
+            // Memory unlock bonus if all caught
+            if (butterfliesCaught === requiredButterflies) {
+                score += 500; // Memory unlock
+                scoreElement.textContent = score;
+                setTimeout(() => winGame(), 1000);
+            }
+            // Artistic fade out
+            const fadeInterval = setInterval(() => {
+                butterfly.radius *= 0.95;
+                if (butterfly.radius < 1) {
+                    clearInterval(fadeInterval);
+                }
+            }, 50);
+        }
+
+        function interact() {
+            // Simplified puzzle interact: e.g., reveal area (for preview, just score bonus)
+            score += 200; // Puzzle solve
+            scoreElement.textContent = score;
+        }
+
+        function winGame() {
+            gameState = 'won';
+            clearInterval(gameTimer);
+            document.getElementById('finalScore').textContent = score;
+            victoryOverlay.style.display = 'flex';
+        }
+
+        function gameOver(reason) {
+            gameState = 'lost';
+            clearInterval(gameTimer);
+            health = 0;
+            updateHealth();
+            document.getElementById('finalScoreDefeat').textContent = score;
+            defeatOverlay.style.display = 'flex';
+        }
+
+        function updateHealth() {
+            const percent = health / 100;
+            healthFill.style.width = percent * 100 + '%';
+            if (health <= 0) gameOver('Health depleted!');
+        }
+
+        function update(deltaTime) {
+            if (gameState !== 'playing') return;
+
+            // Player movement (WASD)
+            let dx = 0, dy = 0;
+            if (keys['w'] || keys['arrowup']) dy -= player.speed;
+            if (keys['s'] || keys['arrowdown']) dy += player.speed;
+            if (keys['a'] || keys['arrowleft']) dx -= player.speed;
+            if (keys['d'] || keys['arrowright']) dx += player.speed;
+            player.x = Math.max(0, Math.min(canvasWidth, player.x + dx * deltaTime));
+            player.y = Math.max(0, Math.min(canvasHeight, player.y + dy * deltaTime));
+
+            // Update butterflies (flutter: sinusoidal + random)
+            butterflies.forEach(butterfly => {
+                if (!butterfly.caught) {
+                    butterfly.flutterAngle += 0.05;
+                    butterfly.speedX += Math.sin(butterfly.flutterAngle) * 0.5;
+                    butterfly.speedY += Math.cos(butterfly.flutterAngle) * 0.5;
+                    butterfly.x += butterfly.speedX;
+                    butterfly.y += butterfly.speedY;
+                    // Bounce edges
+                    if (butterfly.x < 0 || butterfly.x > canvasWidth) butterfly.speedX *= -1;
+                    if (butterfly.y < 0 || butterfly.y > canvasHeight) butterfly.speedY *= -1;
+                    // Trail
+                    butterfly.trail.push({ x: butterfly.x, y: butterfly.y });
+                    if (butterfly.trail.length > 10) butterfly.trail.shift();
+                }
+            });
+
+            // Simplified corrupted: none in level 1, but health drain example if near edge
+            if (player.x < 20 || player.x > canvasWidth - 20 || player.y < 20 || player.y > canvasHeight - 20) {
+                health -= 0.1;
+                updateHealth();
+            }
+        }
+
+        function draw() {
+            // Background: Evocative gradient with subtle stars/particles
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+            gradient.addColorStop(0, '#1a1a2e');
+            gradient.addColorStop(1, '#0f3460');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+            // Draw subtle meadow particles (flowers/sunbeams)
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.1)';
+            for (let i = 0; i < 50; i++) {
+                const x = (i * 137.5) % canvasWidth;
+                const y = canvasHeight - 50 + Math.sin(Date.now() * 0.001 + i) * 10;
+                ctx.beginPath();
+                ctx.arc(x, y, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Draw butterflies with trails
+            butterflies.forEach(butterfly => {
+                if (butterfly.caught && butterfly.radius < 1) return;
+
+                // Trail: fading particles
+                butterfly.trail.forEach((point, index) => {
+                    const alpha = index / butterfly.trail.length;
+                    ctx.fillStyle = `rgba(251, 191, 36, ${alpha * 0.5})`;
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, butterfly.radius * alpha, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Butterfly body: gradient circle with wing hints
+                const bGrad = ctx.createRadialGradient(butterfly.x, butterfly.y, 0, butterfly.x, butterfly.y, butterfly.radius);
+                bGrad.addColorStop(0, butterfly.color);
+                bGrad.addColorStop(1, 'rgba(255,255,255,0.5)');
+                ctx.fillStyle = bGrad;
+                ctx.beginPath();
+                ctx.arc(butterfly.x, butterfly.y, butterfly.radius, 0, Math.PI * 2);
+                ctx.fill();
+                // Wings: simple curved lines for artistic feel
+                ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(butterfly.x - 6, butterfly.y - 3, 8, 4, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(butterfly.x + 6, butterfly.y - 3, 8, 4, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            });
+
+            // Draw player: gradient circle with glow
+            if (player.glow) {
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#8b5cf6';
+            }
+            const pGrad = ctx.createRadialGradient(player.x, player.y, 0, player.x, player.y, player.radius);
+            pGrad.addColorStop(0, '#4a9eff');
+            pGrad.addColorStop(1, '#1a1a2e');
+            ctx.fillStyle = pGrad;
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Net line to mouse (when catching)
+            if (catching) {
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(player.x, player.y);
+                ctx.lineTo(mouseX, mouseY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        function gameLoop(currentTime) {
+            const deltaTime = (currentTime - lastTime) / 16.67; // ~60fps
+            lastTime = currentTime;
+            update(deltaTime);
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Overlay functions
+        function restartGame() {
+            location.reload(); // Simple restart
+        }
+        function nextLevel() {
+            alert('Loading next level... (Preview: Restarting)'); // Simulate
+            location.reload();
+        }
+        function mainMenu() {
+            alert('Returning to main menu... (Preview: Restarting)'); // Simulate
+            location.reload();
+        }
+
+        // Start the game loop
+        requestAnimationFrame(gameLoop);
+        console.log('🌟 Whispers of the Winged Memories preview loaded! Genre: exploration-artistic');
+    </script>
+</body>
+</html>
