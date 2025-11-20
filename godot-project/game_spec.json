@@ -1,0 +1,347 @@
+{
+  "game": {
+    "name": "Whispers of the Winged Memories",
+    "type": "2D",
+    "description": "Embark on a serene journey through magical lands, capturing rare butterflies that embody the memories of ancient civilizations. Explore enchanting regions, solve intricate map-based puzzles, and unlock vivid memory scenes to uncover a forgotten history.",
+    "genre": "exploration-artistic",
+    "version": "1.0.0",
+    "winCondition": "catch_all_butterflies_and_unlock_final_memory",
+    "loseCondition": "health_zero_or_time_exhausted",
+    "scoring": {
+      "butterflyCatch": 100,
+      "puzzleSolve": 200,
+      "memoryUnlock": 500,
+      "levelComplete": 1000
+    }
+  },
+  "settings": {
+    "window": {
+      "width": 1280,
+      "height": 720,
+      "resizable": true,
+      "fullscreen": false
+    },
+    "physics": {
+      "enabled": true,
+      "gravity": 0
+    },
+    "rendering": {
+      "environment": "2d",
+      "vsync": true
+    },
+    "controls": {
+      "move": ["W", "A", "S", "D"],
+      "interact": "Spacebar",
+      "aim": "Mouse Left Click"
+    }
+  },
+  "scenes": [
+    {
+      "name": "StartScreen",
+      "path": "res://scenes/StartScreen.tscn",
+      "description": "Initial screen with game title, how-to-play instructions, and start button"
+    },
+    {
+      "name": "Level1_SunValley",
+      "path": "res://scenes/levels/Level1_SunValley.tscn",
+      "description": "Level 1: Beginner butterflies and story introduction"
+    },
+    {
+      "name": "Level2_MistyRuins",
+      "path": "res://scenes/levels/Level2_MistyRuins.tscn",
+      "description": "Level 2: Hidden butterflies and fog puzzles"
+    },
+    {
+      "name": "Level3_RainbowFalls",
+      "path": "res://scenes/levels/Level3_RainbowFalls.tscn",
+      "description": "Level 3: Color-coded butterflies and waterfall maze"
+    },
+    {
+      "name": "Level4_DarkHollow",
+      "path": "res://scenes/levels/Level4_DarkHollow.tscn",
+      "description": "Level 4: Corrupted butterflies and lantern mechanic"
+    },
+    {
+      "name": "Level5_CrystalSkylands",
+      "path": "res://scenes/levels/Level5_CrystalSkylands.tscn",
+      "description": "Level 5: Legendary butterfly and final memory unlock"
+    },
+    {
+      "name": "VictoryScreen",
+      "path": "res://scenes/VictoryScreen.tscn",
+      "description": "Victory screen with congratulations, score, and navigation buttons"
+    },
+    {
+      "name": "DefeatScreen",
+      "path": "res://scenes/DefeatScreen.tscn",
+      "description": "Defeat screen with message, score, and restart options"
+    },
+    {
+      "name": "MemoryScene",
+      "path": "res://scenes/MemoryScene.tscn",
+      "description": "Unlocked memory visualization scene"
+    }
+  ],
+  "player": {
+    "name": "Wanderer",
+    "type": "character",
+    "health": 100,
+    "maxHealth": 100,
+    "speed": 150,
+    "abilities": ["move", "catch_butterfly", "use_lantern", "solve_puzzle"],
+    "tools": ["net_tool", "lantern"]
+  },
+  "butterflies": [
+    {
+      "name": "beginner_butterfly",
+      "type": "collectible",
+      "rarity": "common",
+      "points": 100,
+      "memory": "Introduction to ancient sun worship",
+      "levels": [1]
+    },
+    {
+      "name": "hidden_butterfly",
+      "type": "collectible",
+      "rarity": "uncommon",
+      "points": 200,
+      "memory": "Lost rituals of the mist dwellers",
+      "levels": [2]
+    },
+    {
+      "name": "color_butterfly",
+      "type": "collectible",
+      "rarity": "rare",
+      "points": 300,
+      "memory": "Spectrum of emotions in waterfall lore",
+      "levels": [3]
+    },
+    {
+      "name": "corrupted_butterfly",
+      "type": "enemy",
+      "rarity": "dangerous",
+      "health": 50,
+      "damage": 20,
+      "points": -50,
+      "memory": "Dark corruption of ancient guardians",
+      "levels": [4],
+      "behavior": "evade_and_attack"
+    },
+    {
+      "name": "legendary_butterfly",
+      "type": "collectible",
+      "rarity": "legendary",
+      "points": 1000,
+      "memory": "Final revelation of the winged civilization",
+      "levels": [5]
+    }
+  ],
+  "levels": [
+    {
+      "name": "Sun Valley",
+      "id": 1,
+      "description": "A bright meadow filled with blooming flowers and gentle streams. Beginner butterflies flutter openly, introducing the story of ancient sun worshippers.",
+      "butterflies": ["beginner_butterfly"],
+      "puzzles": ["simple_map_exploration"],
+      "background": "sunny_meadow",
+      "music": "sun_valley_theme",
+      "duration": 300,
+      "requiredCatches": 5
+    },
+    {
+      "name": "Misty Ruins",
+      "id": 2,
+      "description": "Ancient stone structures shrouded in fog. Hidden butterflies require solving fog-dispelling puzzles to reveal paths.",
+      "butterflies": ["hidden_butterfly"],
+      "puzzles": ["fog_visibility_puzzle"],
+      "background": "misty_stones",
+      "music": "misty_ruins_ambient",
+      "duration": 400,
+      "requiredCatches": 7
+    },
+    {
+      "name": "Rainbow Falls",
+      "id": 3,
+      "description": "Cascading waterfalls creating rainbows. Color-coded butterflies must be caught in sequence to navigate the maze.",
+      "butterflies": ["color_butterfly"],
+      "puzzles": ["color_sequence_maze"],
+      "background": "waterfall_rainbow",
+      "music": "rainbow_falls_melody",
+      "duration": 450,
+      "requiredCatches": 8
+    },
+    {
+      "name": "Dark Hollow",
+      "id": 4,
+      "description": "A shadowy cavern with corrupted butterflies that drain health. Use the lantern to reveal safe paths and catch the dangerous ones carefully.",
+      "butterflies": ["corrupted_butterfly"],
+      "puzzles": ["lantern_light_puzzle"],
+      "background": "dark_cave",
+      "music": "dark_hollow_tension",
+      "duration": 500,
+      "requiredCatches": 6
+    },
+    {
+      "name": "Crystal Skylands",
+      "id": 5,
+      "description": "Floating crystal islands in the sky. Pursue the legendary butterfly through aerial puzzles to unlock the final memory.",
+      "butterflies": ["legendary_butterfly"],
+      "puzzles": ["crystal_platform_sequence"],
+      "background": "sky_crystals",
+      "music": "crystal_skylands_climax",
+      "duration": 600,
+      "requiredCatches": 1
+    }
+  ],
+  "assets": {
+    "sprites": [
+      {
+        "name": "wanderer",
+        "path": "res://assets/sprites/wanderer.png",
+        "type": "character"
+      },
+      {
+        "name": "beginner_butterfly",
+        "path": "res://assets/sprites/butterfly_beginner.png",
+        "type": "collectible"
+      },
+      {
+        "name": "hidden_butterfly",
+        "path": "res://assets/sprites/butterfly_hidden.png",
+        "type": "collectible"
+      },
+      {
+        "name": "color_butterfly",
+        "path": "res://assets/sprites/butterfly_color.png",
+        "type": "collectible"
+      },
+      {
+        "name": "corrupted_butterfly",
+        "path": "res://assets/sprites/butterfly_corrupted.png",
+        "type": "enemy"
+      },
+      {
+        "name": "legendary_butterfly",
+        "path": "res://assets/sprites/butterfly_legendary.png",
+        "type": "collectible"
+      },
+      {
+        "name": "net_tool",
+        "path": "res://assets/sprites/net.png",
+        "type": "item"
+      },
+      {
+        "name": "lantern",
+        "path": "res://assets/sprites/lantern.png",
+        "type": "item"
+      },
+      {
+        "name": "memory_crystal",
+        "path": "res://assets/sprites/memory_crystal.png",
+        "type": "ui"
+      },
+      {
+        "name": "fog_overlay",
+        "path": "res://assets/sprites/fog.png",
+        "type": "environment"
+      },
+      {
+        "name": "rainbow_bridge",
+        "path": "res://assets/sprites/rainbow_bridge.png",
+        "type": "environment"
+      },
+      {
+        "name": "crystal_platform",
+        "path": "res://assets/sprites/crystal_platform.png",
+        "type": "environment"
+      }
+    ],
+    "sounds": [
+      {
+        "name": "catch_butterfly",
+        "path": "res://assets/sounds/catch.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "puzzle_solve",
+        "path": "res://assets/sounds/puzzle_unlock.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "memory_unlock",
+        "path": "res://assets/sounds/memory_reveal.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "corrupted_encounter",
+        "path": "res://assets/sounds/dark_encounter.wav",
+        "type": "sfx"
+      },
+      {
+        "name": "lantern_ignite",
+        "path": "res://assets/sounds/lantern_light.wav",
+        "type": "sfx"
+      }
+    ],
+    "music": [
+      {
+        "name": "sun_valley_theme",
+        "path": "res://assets/music/sun_valley.ogg"
+      },
+      {
+        "name": "misty_ruins_ambient",
+        "path": "res://assets/music/misty_ruins.ogg"
+      },
+      {
+        "name": "rainbow_falls_melody",
+        "path": "res://assets/music/rainbow_falls.ogg"
+      },
+      {
+        "name": "dark_hollow_tension",
+        "path": "res://assets/music/dark_hollow.ogg"
+      },
+      {
+        "name": "crystal_skylands_climax",
+        "path": "res://assets/music/crystal_skylands.ogg"
+      }
+    ]
+  },
+  "scripts": [
+    {
+      "name": "StartScreen",
+      "path": "res://scripts/StartScreen.gd"
+    },
+    {
+      "name": "Player",
+      "path": "res://scripts/Player.gd"
+    },
+    {
+      "name": "Butterfly",
+      "path": "res://scripts/Butterfly.gd"
+    },
+    {
+      "name": "LevelManager",
+      "path": "res://scripts/LevelManager.gd"
+    },
+    {
+      "name": "PuzzleManager",
+      "path": "res://scripts/PuzzleManager.gd"
+    },
+    {
+      "name": "UIManager",
+      "path": "res://scripts/UIManager.gd"
+    },
+    {
+      "name": "VictoryScreen",
+      "path": "res://scripts/VictoryScreen.gd"
+    },
+    {
+      "name": "DefeatScreen",
+      "path": "res://scripts/DefeatScreen.gd"
+    },
+    {
+      "name": "MemoryScene",
+      "path": "res://scripts/MemoryScene.gd"
+    }
+  ]
+}

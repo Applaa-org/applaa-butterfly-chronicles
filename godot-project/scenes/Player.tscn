@@ -1,0 +1,44 @@
+[gd_scene load_steps=4 format=3 uid="uid://player"]
+
+[ext_resource type="Script" path="res://scripts/Player.gd" id="1_player"]
+[ext_resource type="Texture2D" path="res://assets/sprites/wanderer.png" id="2_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/net.png" id="3_net"]
+
+[sub_resource type="CircleShape2D" id="1_net"]
+radius = 100.0
+
+[sub_resource type="CapsuleShape2D" id="2_collision"]
+radius = 20.0
+height = 30.0
+
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("1_player")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_sprite")
+modulate = Color(0.8, 0.9, 1, 1)  # Evocative blue glow
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("2_collision")
+
+[node name="NetArea2D" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 4  # Butterflies layer
+
+[node name="NetCollision" type="CollisionShape2D" parent="NetArea2D"]
+shape = SubResource("1_net")
+
+[node name="NetSprite" type="Sprite2D" parent="."]
+position = Vector2(50, 0)
+texture = ExtResource("3_net")
+visible = false  # Show on aim
+
+[node name="LanternLight" type="PointLight2D" parent="."]
+enabled = false
+texture = preload("res://assets/lights/soft_glow.png")  # Assume soft light texture
+color = Color(1, 0.8, 0.4)  # Warm lantern light
+energy = 2.0
+scale = Vector2(1.5, 1.5)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+autoplay = "idle"

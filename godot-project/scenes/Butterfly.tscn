@@ -1,0 +1,30 @@
+[gd_scene load_steps=2 format=3 uid="uid://butterfly"]
+
+[ext_resource type="Script" path="res://scripts/Butterfly.gd" id="1_butterfly"]
+[ext_resource type="Texture2D" path="res://assets/sprites/butterfly_beginner.png" id="2_sprite"]  # Base, override per type
+
+[sub_resource type="CircleShape2D" id="1_collision"]
+radius = 15.0
+
+[node name="Butterfly" type="Area2D"]
+script = ExtResource("1_butterfly")
+collision_layer = 4
+collision_mask = 2  # Player net layer
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_sprite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("1_collision")
+
+[node name="CPUParticles2D" type="CPUParticles2D" parent="."]
+emitting = true
+amount = 20
+lifetime = 1.0
+direction = Vector2(0, -1)
+spread = 45.0
+initial_velocity_min = 10.0
+initial_velocity_max = 30.0
+scale_amount_min = 0.5
+scale_amount_max = 1.0
+color = Color(1, 1, 0.5, 0.8)  # Sunny trail, override per type

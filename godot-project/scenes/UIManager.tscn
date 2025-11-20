@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://ui"]
+
+[node name="UIManager" type="CanvasLayer"]
+script = preload("res://scripts/UIManager.gd")
+
+[node name="HUD" type="PanelContainer" parent="."]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = preload("res://styles/hud_gradient.tres")  # Semi-transparent gradient
+
+[node name="MarginContainer" type="MarginContainer" parent="HUD"]
+layout_mode = 2
+anchors_preset = 0
+anchor_right = 1.0
+anchor_top = 0.0
+offset_bottom = 80.0
+grow_horizontal = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HUD/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="ScoreLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer"]
+layout_mode = 2
+text = "Score: 0"
+
+[node name="HealthBar" type="ProgressBar" parent="HUD/MarginContainer/HBoxContainer"]
+layout_mode = 2
+min_value = 0.0
+max_value = 100.0
+value = 100.0
+show_percentage = false
+theme_override_styles/background = preload("res://styles/health_bg.tres")
+theme_override_styles/fill = preload("res://styles/health_fill_gradient.tres")  # Green to red gradient
+
+[node name="TimerLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer"]
+layout_mode = 2
+text = "Time: 300"
+
+[node name="MemoriesLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer"]
+layout_mode = 2
+text = "Memories: 0/5"
